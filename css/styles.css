@@ -578,6 +578,12 @@ iframe {
   grid-auto-flow: column;
 }
 
+@media (max-width: 540px) {
+  .preview-controls {
+    grid-auto-flow: column;
+  }
+}
+
 .preview-actions .action-btn {
   padding: 0 6px;
   white-space: nowrap;
@@ -621,7 +627,7 @@ iframe {
   color: var(--text);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (width > 540px) and (prefers-reduced-motion: no-preference) {
   .stage-area[data-orientation="portrait"] .preset-list {
     animation: presets-up 0.2s ease-out;
   }
