@@ -1,10 +1,10 @@
 :root {
-  --bg: #0d0f13;
-  --surface: #161920;
-  --surface-hover: #1f242e;
-  --border: #282e3b;
-  --accent: #3b82f6;
-  --accent-soft: rgba(59, 130, 246, 0.14);
+  --bg: #141414;
+  --surface: #1e1e1e;
+  --surface-hover: #251f17;
+  --border: #3b3628;
+  --accent: #92690f;
+  --accent-soft: rgb(60, 40, 18);
   --green: #10b981;
   --text: #f3f4f6;
   --text-muted: #9ca3af;
@@ -522,4 +522,14 @@ iframe {
 .toast.show {
   opacity: 1;
   transform: translateY(0);
+}
+
+#ditherBg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
 }

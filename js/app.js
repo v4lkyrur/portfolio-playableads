@@ -1,6 +1,7 @@
 import { PORTFOLIO_META, ASPECT_PRESETS, BUILDS } from '../config/portfolio-data.js';
 import { installAdNetworkStubs } from './sdk-stubs.js';
 import { StageController } from './stage-controller.js';
+import { initDitherBackground } from './dither-bg.js';
 
 class PortfolioApp {
   constructor({ meta, presets, builds }) {
@@ -45,6 +46,15 @@ class PortfolioApp {
   }
 
   init() {
+    initDitherBackground(document.getElementById('ditherBg'), {
+      scale: 0.33,
+      fps: 24,
+      colorBg: '#141414',
+      colorWaveStart: '#2a2a2a', 
+      colorWaveEnd: '#92690f',   
+      gradientAngle: 25
+    });
+
     document.title = this.meta.title;
     this.dom.heading.textContent = this.meta.heading;
     this.dom.description.textContent = this.meta.description;
