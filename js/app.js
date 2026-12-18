@@ -18,12 +18,14 @@ class PortfolioApp {
       contacts: document.getElementById('portfolioContacts'),
       filterBar: document.getElementById('filterBar'),
       buildList: document.getElementById('buildList'),
+      btnPlayables: document.getElementById('btnPlayables'),
       previewFrame: document.getElementById('previewFrame'),
       deviceScaleBox: document.getElementById('deviceScaleBox'),
       deviceWrapper: document.getElementById('deviceWrapper'),
       deviceNotch: document.getElementById('deviceNotch'),
       deviceStatus: document.getElementById('deviceStatus'),
       presetList: document.getElementById('presetList'),
+      previewStage: document.getElementById('previewStage'),
       btnOrientation: document.getElementById('btnOrientation'),
       btnFreeResize: document.getElementById('btnFreeResize'),
       btnRestart: document.getElementById('btnRestart'),
@@ -37,6 +39,7 @@ class PortfolioApp {
         deviceWrapper: this.dom.deviceWrapper,
         deviceNotch: this.dom.deviceNotch,
         deviceStatus: this.dom.deviceStatus,
+        previewStage: this.dom.previewStage,
         btnOrientation: this.dom.btnOrientation,
         btnFreeResize: this.dom.btnFreeResize,
         presetButtons: this._renderPresets()
@@ -49,9 +52,6 @@ class PortfolioApp {
     initDitherBackground(document.getElementById('ditherBg'), {
       scale: 0.33,
       fps: 24,
-      colorBg: '#141414',
-      colorWaveStart: '#330404', 
-      colorWaveEnd: '#0f5392',   
       gradientAngle: 25
     });
 
@@ -82,18 +82,16 @@ class PortfolioApp {
   }
 
   _renderPresets() {
-    this.dom.presetList.innerHTML = this.presets
-      .map(
-        (preset, index) => `
-          <button type="button" class="preset-btn${index === 0 ? ' active' : ''}" data-preset-index="${index}">
-            <span>${preset.label}</span>
-            <span class="preset-sub">${preset.width} × ${preset.height} px</span>
-          </button>
-        `
-      )
-      .join('');
+    this.dom.presetList.insertAdjacentHTML(
+      'afterbegin',
+      this.presets
+        .map((preset, index) => `
+          <button type="button" class="preset-btn" data-preset-index="${index}">${preset.label}</button>
+        `)
+        .join('')
+    );
 
-    const buttons = Array.from(this.dom.presetList.querySelectorAll('.preset-btn'));
+    const buttons = Array.from(this.dom.presetList.querySelectorAll('[data-preset-index]'));
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         this.stage.applyPreset(Number(btn.dataset.presetIndex));
@@ -104,6 +102,22 @@ class PortfolioApp {
 
   _bindActions() {
     this.dom.btnRestart.addEventListener('click', () => this.restartBuild());
+    const { btnPlayables } = this.dom;
+    btnPlayables.addEventListener('click', () => {
+      const isOpen = btnPlayables.getAttribute('aria-expanded') === 'true';
+      btnPlayables.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') this.closePlayables();
+    });
+  }
+
+  closePlayables() {
+    const { btnPlayables } = this.dom;
+    if (btnPlayables.getAttribute('aria-expanded') !== 'true') return;
+    btnPlayables.setAttribute('aria-expanded', 'false');
+    if (btnPlayables.offsetWidth) btnPlayables.focus();
   }
 
   renderFilters() {
@@ -175,7 +189,9 @@ class PortfolioApp {
   selectBuild(id) {
     this.currentBuildId = id;
     this.dom.previewFrame.src = `builds/${id}/index.html`;
-    this.renderBuilds();
+    this.dom.buildList.querySelectorAll('.build-card').forEach((card) => {
+      card.classList.toggle('active', card.dataset.buildId === id);
+    });
   }
 
   restartBuild() {
@@ -189,7 +205,7 @@ class PortfolioApp {
 
   showToast(message, isWarning = false) {
     this.dom.toast.textContent = message;
-    this.dom.toast.style.background = isWarning ? '#ef4444' : '#10b981';
+    this.dom.toast.classList.toggle('warning', isWarning);
     this.dom.toast.classList.add('show');
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => {

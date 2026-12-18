@@ -10,18 +10,18 @@
   <canvas id="ditherBg" aria-hidden="true"></canvas>
 
   <div class="container">
-    <aside class="sidebar">
+    <button type="button" class="action-btn sidebar-toggle" id="btnPlayables" aria-expanded="false" aria-controls="playablesSidebar">Playables</button>
+    <aside class="sidebar" id="playablesSidebar" aria-label="Playables">
       <div class="header">
         <h1 id="portfolioHeading"></h1>
         <p id="portfolioDescription"></p>
         <div class="contacts" id="portfolioContacts"></div>
+        <div class="filter-bar" id="filterBar"></div>
       </div>
-
-      <div class="filter-bar" id="filterBar"></div>
       <div class="build-list" id="buildList"></div>
     </aside>
 
-    <main class="stage-area">
+    <main class="stage-area" id="previewStage" data-orientation="portrait">
       <div class="device-column">
         <div class="device-status" id="deviceStatus">9:16 Standard • 360 × 640</div>
         <div class="device-scale-box" id="deviceScaleBox">
@@ -32,21 +32,14 @@
         </div>
       </div>
 
-      <div class="presets-sidebar">
-        <button type="button" class="rotate-btn" id="btnOrientation">⇄ Landscape</button>
-
-        <div class="divider"></div>
-        <div class="presets-label">Aspect Ratios</div>
-        <div id="presetList" style="display:flex;flex-direction:column;gap:8px;"></div>
-
-        <button type="button" class="preset-btn" id="btnFreeResize">
-          <span>⤡ Free Resize</span>
-          <span class="preset-sub">Drag bottom-right</span>
-        </button>
-
-        <div class="divider"></div>
-
-        <button type="button" class="action-btn" id="btnRestart">↻ Restart Ad</button>
+      <div class="preview-controls">
+        <div class="preset-list" id="presetList" role="group" aria-label="Aspect Ratios">
+          <button type="button" class="preset-btn" id="btnFreeResize" aria-pressed="false" title="Free resize — drag the bottom-right corner">Free resize</button>
+        </div>
+        <div class="preview-actions" role="group" aria-label="Preview actions">
+          <button type="button" class="action-btn rotate-btn" id="btnOrientation" aria-label="Rotate to landscape" title="Rotate to landscape">⇄ Landscape</button>
+          <button type="button" class="action-btn" id="btnRestart" aria-label="Restart playable" title="Restart playable">↻ Restart Ad</button>
+        </div>
       </div>
     </main>
   </div>

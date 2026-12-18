@@ -1,4 +1,4 @@
-function parseColor(input, fallback = [0, 0, 0]) {
+function parseColor(input) {
   if (Array.isArray(input) && input.length >= 3) {
     return input.slice(0, 3).map((ch) => (ch > 1 ? Math.min(ch, 255) / 255 : Math.max(ch, 0)));
   }
@@ -17,7 +17,7 @@ function parseColor(input, fallback = [0, 0, 0]) {
     }
   }
 
-  return fallback;
+  return null;
 }
 
 export function initDitherBackground(canvas, options = {}) {
@@ -33,13 +33,19 @@ export function initDitherBackground(canvas, options = {}) {
 
   if (!gl) return null;
 
+  const palette = getComputedStyle(document.documentElement);
+  const colorBg = parseColor(options.colorBg) ?? parseColor(palette.getPropertyValue('--bg'));
+  const colorWaveStart = parseColor(options.colorWaveStart) ?? parseColor(palette.getPropertyValue('--wave-start'));
+  const colorWaveEnd = parseColor(options.colorWaveEnd) ?? parseColor(palette.getPropertyValue('--wave-end'));
+  if (!colorBg || !colorWaveStart || !colorWaveEnd) return null;
+
   const config = {
     scale: options.scale ?? 0.25,
     fps: options.fps ?? 24,
     speed: options.speed ?? 0.35,
-    colorBg: parseColor(options.colorBg ?? '#0d0f13', [0.051, 0.059, 0.075]),
-    colorWaveStart: parseColor(options.colorWaveStart ?? '#0000cd', [0, 0, 0.804]),
-    colorWaveEnd: parseColor(options.colorWaveEnd ?? '#00ff00', [0, 1, 0]),
+    colorBg,
+    colorWaveStart,
+    colorWaveEnd,
     gradientAngle: options.gradientAngle ?? 0,
     waveStrength: options.waveStrength ?? 0.65
   };

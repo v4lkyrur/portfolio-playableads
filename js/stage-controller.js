@@ -11,8 +11,9 @@ export class StageController {
     this.resizeSyncTimer = null;
 
     this._bindEvents();
-    this._syncPresetLabels();
+    this._syncOrientation();
     this.applyDimensions(this.currentBaseW, this.currentBaseH, this.currentLabel);
+    this._setActivePresetButton(this.elements.presetButtons[0]);
   }
 
   _bindEvents() {
@@ -29,18 +30,22 @@ export class StageController {
     });
 
     new ResizeObserver(() => this._handleDeviceResize()).observe(this.elements.deviceWrapper);
-    window.addEventListener('resize', () => this.fitDeviceToViewport());
+    new ResizeObserver(() => this.fitDeviceToViewport()).observe(this.elements.deviceScaleBox);
   }
 
-  _syncPresetLabels() {
-    this.elements.presetButtons.forEach((btn, idx) => {
-      const preset = this.presets[idx];
-      if (!preset) return;
-      const subEl = btn.querySelector('.preset-sub');
-      if (!subEl) return;
-      subEl.textContent = this.isLandscape
-        ? `${preset.height} × ${preset.width} px`
-        : `${preset.width} × ${preset.height} px`;
+  _syncOrientation() {
+    const { previewStage, btnOrientation, presetButtons } = this.elements;
+    previewStage.dataset.orientation = this.isLandscape ? 'landscape' : 'portrait';
+    const target = this.isLandscape ? 'Portrait' : 'Landscape';
+    const action = `Rotate to ${target.toLowerCase()}`;
+    btnOrientation.textContent = `⇄ ${target}`;
+    btnOrientation.setAttribute('aria-label', action);
+    btnOrientation.title = action;
+
+    presetButtons.forEach((btn, index) => {
+      const { label, width, height } = this.presets[index];
+      btn.textContent = this.isLandscape ? label.split(':').reverse().join(':') : label;
+      btn.title = this.isLandscape ? `${height} × ${width} px` : `${width} × ${height} px`;
     });
   }
 
@@ -65,19 +70,15 @@ export class StageController {
   fitDeviceToViewport() {
     const { deviceScaleBox, deviceWrapper } = this.elements;
     const availableW = deviceScaleBox.clientWidth;
+    const availableH = deviceScaleBox.clientHeight;
     const devW = deviceWrapper.offsetWidth;
     const devH = deviceWrapper.offsetHeight;
 
-    if (!availableW || !devW || !devH) return;
+    if (!availableW || !availableH || !devW || !devH) return;
 
-    if (devW > availableW) {
-      const scale = availableW / devW;
-      deviceWrapper.style.transform = `scale(${scale})`;
-      deviceScaleBox.style.height = `${Math.ceil(devH * scale)}px`;
-    } else {
-      deviceWrapper.style.transform = 'none';
-      deviceScaleBox.style.height = `${devH}px`;
-    }
+    const canEnlarge = this.isLandscape && !deviceWrapper.classList.contains('free-resize');
+    const scale = Math.min(canEnlarge ? 1.25 : 1, availableW / devW, availableH / devH);
+    deviceWrapper.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
   }
 
   notifyIframeResize(w, h) {
@@ -110,8 +111,7 @@ export class StageController {
   }
 
   applyDimensions(w, h, label) {
-    const { deviceScaleBox, deviceWrapper, deviceStatus } = this.elements;
-    deviceScaleBox.classList.remove('no-anim');
+    const { deviceWrapper, deviceStatus } = this.elements;
     deviceWrapper.style.width = `${w}px`;
     deviceWrapper.style.height = `${h}px`;
     deviceStatus.textContent = `${label} • ${w} × ${h}`;
@@ -139,8 +139,7 @@ export class StageController {
 
   toggleOrientation() {
     this.isLandscape = !this.isLandscape;
-    this.elements.btnOrientation.textContent = this.isLandscape ? '⇄ Portrait' : '⇄ Landscape';
-    this._syncPresetLabels();
+    this._syncOrientation();
 
     if (this.elements.deviceWrapper.classList.contains('free-resize')) {
       const curW = this.elements.deviceWrapper.offsetWidth;
@@ -155,7 +154,6 @@ export class StageController {
 
   enableFreeResize() {
     this.elements.deviceWrapper.classList.add('free-resize');
-    this.elements.deviceScaleBox.classList.add('no-anim');
     this._setActivePresetButton(this.elements.btnFreeResize);
     this._handleDeviceResize();
   }
@@ -164,16 +162,23 @@ export class StageController {
     const w = this.elements.deviceWrapper.offsetWidth;
     const h = this.elements.deviceWrapper.offsetHeight;
     this.updateNotchVisibility(w, h);
+    const isFreeResize = this.elements.deviceWrapper.classList.contains('free-resize');
+    if (isFreeResize && w !== h && this.isLandscape !== (w > h)) {
+      this.isLandscape = w > h;
+      this._syncOrientation();
+    }
     this.fitDeviceToViewport();
 
-    if (!this.elements.deviceWrapper.classList.contains('free-resize')) return;
+    if (!isFreeResize) return;
     this.elements.deviceStatus.textContent = `Custom Resize • ${w} × ${h}`;
     this.notifyIframeResize(w, h);
   }
 
   _setActivePresetButton(activeBtn) {
-    this.elements.presetButtons.forEach((btn) => btn.classList.remove('active'));
-    this.elements.btnFreeResize.classList.remove('active');
-    if (activeBtn) activeBtn.classList.add('active');
+    [...this.elements.presetButtons, this.elements.btnFreeResize].forEach((btn) => {
+      const isActive = btn === activeBtn;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
   }
 }

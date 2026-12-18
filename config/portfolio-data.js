@@ -23,9 +23,9 @@ export const TAGS = Object.freeze({
 });
 
 export const ASPECT_PRESETS = Object.freeze([
-  { id: 'mobile-9-16', label: 'Mobile 9:16', statusLabel: '9:16 Standard', width: 360, height: 640 },
-  { id: 'mobile-16-8', label: 'Mobile 16:8', statusLabel: '16:8 Tall', width: 340, height: 680 },
-  { id: 'tablet-3-4', label: 'iPad / Tablet 3:4', statusLabel: '3:4 Tablet', width: 450, height: 600 }
+  { id: 'mobile-9-16', label: '9:16', statusLabel: '9:16 Standard', width: 360, height: 640 },
+  { id: 'mobile-16-8', label: '8:16', statusLabel: '16:8 Tall', width: 340, height: 680 },
+  { id: 'tablet-3-4', label: '3:4', statusLabel: '3:4 Tablet', width: 450, height: 600 }
 ]);
 
 export const BUILDS = [
