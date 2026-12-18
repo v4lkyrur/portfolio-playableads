@@ -23,6 +23,11 @@
       padding: 0;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
@@ -34,17 +39,24 @@
     }
 
     .container {
-      max-width: 1320px;
+      max-width: 1340px;
       width: 100%;
       display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 36px;
+      grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+      gap: 32px;
       align-items: start;
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 1120px) {
       .container {
         grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 16px 12px;
       }
     }
 
@@ -52,6 +64,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+      min-width: 0;
     }
 
     .header h1 {
@@ -135,6 +148,7 @@
       gap: 14px;
       cursor: pointer;
       transition: all 0.2s ease;
+      min-width: 0;
     }
 
     .build-card:hover {
@@ -196,6 +210,7 @@
       font-weight: 600;
       font-size: 15px;
       color: var(--text);
+      overflow-wrap: anywhere;
     }
 
     .size-badge {
@@ -243,9 +258,17 @@
       justify-content: center;
       position: sticky;
       top: 24px;
+      min-width: 0;
+      width: 100%;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 1120px) {
+      .stage-area {
+        position: static;
+      }
+    }
+
+    @media (max-width: 780px) {
       .stage-area {
         flex-direction: column;
         align-items: center;
@@ -257,6 +280,9 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
+      flex: 1;
+      min-width: 0;
+      width: 100%;
     }
 
     .device-status {
@@ -267,6 +293,24 @@
       border: 1px solid var(--border);
       padding: 5px 12px;
       border-radius: 20px;
+      max-width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .device-scale-box {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: visible;
+      transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .device-scale-box.no-anim {
+      transition: none;
     }
 
     .device-wrapper {
@@ -278,26 +322,46 @@
       overflow: hidden;
       width: 360px;
       height: 640px;
+      flex-shrink: 0;
+      transform-origin: top center;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .device-notch {
       position: absolute;
+      background: rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .device-notch.notch-top {
       top: 0;
       left: 50%;
       width: 210px;
       height: 30px;
-      background: rgba(0, 0, 0, 0.65);
       border-radius: 0 0 16px 16px;
-      pointer-events: none;
-      z-index: 10;
-      opacity: 0;
       transform: translate(-50%, -100%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
 
-    .device-notch.visible {
+    .device-notch.notch-top.visible {
       opacity: 1;
       transform: translate(-50%, 0);
+    }
+
+    .device-notch.notch-left {
+      left: 0;
+      top: 50%;
+      width: 30px;
+      height: 210px;
+      border-radius: 0 16px 16px 0;
+      transform: translate(-100%, -50%);
+    }
+
+    .device-notch.notch-left.visible {
+      opacity: 1;
+      transform: translate(0, -50%);
     }
 
     .device-wrapper.free-resize {
@@ -307,6 +371,7 @@
       max-width: 820px;
       max-height: 820px;
       border-radius: 14px;
+      transition: none;
     }
 
     iframe {
@@ -321,10 +386,30 @@
       flex-direction: column;
       gap: 8px;
       width: 185px;
+      flex-shrink: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .presets-sidebar {
+        width: 100%;
+        max-width: 480px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .presets-sidebar .rotate-btn,
+      .presets-sidebar .action-btn {
+        grid-column: span 1;
+      }
+
+      .presets-sidebar .presets-label,
+      .presets-sidebar .divider {
+        grid-column: 1 / -1;
+      }
     }
 
     .presets-label {
@@ -370,6 +455,7 @@
       flex-direction: column;
       gap: 2px;
       transition: 0.15s;
+      min-width: 0;
     }
 
     .preset-btn:hover {
@@ -417,6 +503,9 @@
       position: fixed;
       bottom: 24px;
       right: 24px;
+      left: 24px;
+      max-width: 380px;
+      margin-left: auto;
       background: #10b981;
       color: #fff;
       padding: 12px 18px;
@@ -443,7 +532,7 @@
     <aside class="sidebar">
       <div class="header">
         <h1>Playable Ads Portfolio</h1>
-        <p>HTML5 interactive creatives built with PixiJS & Three.js. Optimized for MRAID, AppLovin, Unity Ads & Meta.</p>
+        <p>HTML5 interactive creatives built with PixiJS, Three.js and Unity. MRAID builds listed.</p>
         <div class="contacts">
           <a href="mailto:v4lkyrur@gmail.com" class="contact-btn">Email</a>
           <a href="https://t.me/V_lkyrur" target="_blank" class="contact-btn">Telegram</a>
@@ -458,9 +547,11 @@
     <main class="stage-area">
       <div class="device-column">
         <div class="device-status" id="deviceStatus">9:16 Standard • 360 × 640</div>
-        <div class="device-wrapper" id="deviceWrapper">
-          <div class="device-notch" id="deviceNotch"></div>
-          <iframe id="previewFrame" src=""></iframe>
+        <div class="device-scale-box" id="deviceScaleBox">
+          <div class="device-wrapper" id="deviceWrapper">
+            <div class="device-notch notch-top" id="deviceNotch"></div>
+            <iframe id="previewFrame" src=""></iframe>
+          </div>
         </div>
       </div>
 
@@ -500,27 +591,41 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const TAGS = Object.freeze({
+      PIXI: 'PixiJS',
+      THREE: 'Three.js',
+      UNITY: 'Unity',
+      SPINE: 'Spine',
+      MATTER: 'Matter.js',
+      GLSL: 'GLSL',
+      MRAID: 'MRAID',
+      APPLOVIN: 'AppLovin',
+      META: 'Meta',
+      GOOGLE: 'Google Ads',
+      NO_AI: 'NO AI'
+    });
+
     const BUILDS = [
       {
         id: '11446',
         title: 'HS11446 — Playable Demo',
         size: '4.6 MB',
         description: 'Responsive layout and optimized assets.',
-        tags: ['PixiJS', 'MRAID', 'NO AI']
+        tags: [TAGS.PIXI, TAGS.SPINE, TAGS.MATTER, TAGS.GLSL, TAGS.MRAID, TAGS.NO_AI]
       },
       {
         id: '11912',
         title: 'HS11912 — Playable Demo',
         size: '4.8 MB',
         description: 'Responsive layout and optimized assets.',
-        tags: ['PixiJS', 'MRAID', 'NO AI']
+        tags: [TAGS.PIXI, TAGS.SPINE, TAGS.MATTER, TAGS.GLSL, TAGS.MRAID, TAGS.NO_AI]
       },
       {
         id: '10319',
         title: 'HS10319 — Playable Demo',
         size: '1.3 MB',
         description: 'Responsive layout and optimized assets.',
-        tags: ['PixiJS', 'MRAID', 'NO AI']
+        tags: [TAGS.PIXI, TAGS.MRAID, TAGS.NO_AI]
       }
     ];
 
@@ -530,10 +635,12 @@
     let currentBaseW = 360;
     let currentBaseH = 640;
     let currentLabel = '9:16 Standard';
+    let resizeSyncTimer = null;
 
     const filterBarEl = document.getElementById('filterBar');
     const buildListEl = document.getElementById('buildList');
     const previewFrame = document.getElementById('previewFrame');
+    const deviceScaleBox = document.getElementById('deviceScaleBox');
     const deviceWrapper = document.getElementById('deviceWrapper');
     const deviceNotch = document.getElementById('deviceNotch');
     const deviceStatus = document.getElementById('deviceStatus');
@@ -605,8 +712,37 @@
     }
 
     function updateNotchVisibility(w, h) {
-      const isTall = w > 0 && (h / w) >= 2;
-      deviceNotch.classList.toggle('visible', isTall);
+      if (w <= 0 || h <= 0) return;
+
+      const isTallPortrait = h > w && (h / w) >= 2;
+      const isWideLandscape = w > h && (w / h) >= 2;
+
+      if (isTallPortrait) {
+        deviceNotch.classList.remove('notch-left');
+        deviceNotch.classList.add('notch-top', 'visible');
+      } else if (isWideLandscape) {
+        deviceNotch.classList.remove('notch-top');
+        deviceNotch.classList.add('notch-left', 'visible');
+      } else {
+        deviceNotch.classList.remove('visible');
+      }
+    }
+
+    function fitDeviceToViewport() {
+      const availableW = deviceScaleBox.clientWidth;
+      const devW = deviceWrapper.offsetWidth;
+      const devH = deviceWrapper.offsetHeight;
+
+      if (!availableW || !devW || !devH) return;
+
+      if (devW > availableW) {
+        const scale = availableW / devW;
+        deviceWrapper.style.transform = `scale(${scale})`;
+        deviceScaleBox.style.height = `${Math.ceil(devH * scale)}px`;
+      } else {
+        deviceWrapper.style.transform = 'none';
+        deviceScaleBox.style.height = `${devH}px`;
+      }
     }
 
     function notifyIframeResize(w, h) {
@@ -631,16 +767,21 @@
       } catch (e) {}
     }
 
+    function scheduleIframeResizeSync(w, h) {
+      clearTimeout(resizeSyncTimer);
+      resizeSyncTimer = setTimeout(() => {
+        notifyIframeResize(w, h);
+      }, 320);
+    }
+
     function applyDimensions(w, h, label) {
+      deviceScaleBox.classList.remove('no-anim');
       deviceWrapper.style.width = w + 'px';
       deviceWrapper.style.height = h + 'px';
       deviceStatus.textContent = `${label} • ${w} × ${h}`;
       updateNotchVisibility(w, h);
-
-      requestAnimationFrame(() => {
-        notifyIframeResize(w, h);
-        setTimeout(() => notifyIframeResize(w, h), 100);
-      });
+      fitDeviceToViewport();
+      scheduleIframeResizeSync(w, h);
     }
 
     function applyPreset(baseW, baseH, label, btnEl) {
@@ -680,6 +821,7 @@
 
     function enableFreeResize(btnEl) {
       deviceWrapper.classList.add('free-resize');
+      deviceScaleBox.classList.add('no-anim');
       document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       updateFreeResizeStatus();
@@ -689,12 +831,20 @@
       const w = deviceWrapper.offsetWidth;
       const h = deviceWrapper.offsetHeight;
       updateNotchVisibility(w, h);
+      fitDeviceToViewport();
       if (!deviceWrapper.classList.contains('free-resize')) return;
       deviceStatus.textContent = `Custom Resize • ${w} × ${h}`;
       notifyIframeResize(w, h);
     }
 
+    deviceWrapper.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'width' || e.propertyName === 'height') {
+        notifyIframeResize(deviceWrapper.offsetWidth, deviceWrapper.offsetHeight);
+      }
+    });
+
     new ResizeObserver(updateFreeResizeStatus).observe(deviceWrapper);
+    window.addEventListener('resize', fitDeviceToViewport);
 
     let toastTimer;
     function showToast(msg, isWarning = false) {
@@ -737,6 +887,7 @@
     if (currentBuildId) {
       selectBuild(currentBuildId);
     }
+    fitDeviceToViewport();
   </script>
 </body>
 </html>
