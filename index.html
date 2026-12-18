@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Playable Ads Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin&family=Sansation:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <canvas id="ditherBg" aria-hidden="true"></canvas>
 
   <div class="container">
-    <button type="button" class="action-btn sidebar-toggle" id="btnPlayables" aria-expanded="false" aria-controls="playablesSidebar">Playables</button>
+    <button type="button" class="action-btn sidebar-toggle" id="btnPlayables" aria-expanded="false" aria-controls="playablesSidebar">Menu</button>
     <aside class="sidebar" id="playablesSidebar" aria-label="Playables">
       <div class="header">
         <h1 id="portfolioHeading"></h1>
@@ -38,7 +41,7 @@
         </div>
         <div class="preview-actions" role="group" aria-label="Preview actions">
           <button type="button" class="action-btn rotate-btn" id="btnOrientation" aria-label="Rotate to landscape" title="Rotate to landscape">⇄ Landscape</button>
-          <button type="button" class="action-btn" id="btnRestart" aria-label="Restart playable" title="Restart playable">↻ Restart Ad</button>
+          <a class="action-btn open-fullscreen" id="openFullscreen" target="_blank" rel="noopener" aria-label="Open fullscreen in a new tab">Open fullscreen</a>
         </div>
       </div>
     </main>

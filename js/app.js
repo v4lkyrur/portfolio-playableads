@@ -28,7 +28,7 @@ class PortfolioApp {
       previewStage: document.getElementById('previewStage'),
       btnOrientation: document.getElementById('btnOrientation'),
       btnFreeResize: document.getElementById('btnFreeResize'),
-      btnRestart: document.getElementById('btnRestart'),
+      openFullscreen: document.getElementById('openFullscreen'),
       toast: document.getElementById('toast')
     };
 
@@ -101,7 +101,6 @@ class PortfolioApp {
   }
 
   _bindActions() {
-    this.dom.btnRestart.addEventListener('click', () => this.restartBuild());
     const { btnPlayables } = this.dom;
     btnPlayables.addEventListener('click', () => {
       const isOpen = btnPlayables.getAttribute('aria-expanded') === 'true';
@@ -188,19 +187,12 @@ class PortfolioApp {
 
   selectBuild(id) {
     this.currentBuildId = id;
-    this.dom.previewFrame.src = `builds/${id}/index.html`;
+    const buildPath = `builds/${id}/index.html`;
+    this.dom.previewFrame.src = buildPath;
+    this.dom.openFullscreen.href = buildPath;
     this.dom.buildList.querySelectorAll('.build-card').forEach((card) => {
       card.classList.toggle('active', card.dataset.buildId === id);
     });
-  }
-
-  restartBuild() {
-    if (!this.currentBuildId) return;
-    const targetPath = `builds/${this.currentBuildId}/index.html`;
-    this.dom.previewFrame.src = 'about:blank';
-    setTimeout(() => {
-      this.dom.previewFrame.src = targetPath;
-    }, 50);
   }
 
   showToast(message, isWarning = false) {
