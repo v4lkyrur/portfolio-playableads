@@ -50,8 +50,8 @@ class PortfolioApp {
       scale: 0.33,
       fps: 24,
       colorBg: '#141414',
-      colorWaveStart: '#2a2a2a', 
-      colorWaveEnd: '#92690f',   
+      colorWaveStart: '#330404', 
+      colorWaveEnd: '#0f5392',   
       gradientAngle: 25
     });
 
