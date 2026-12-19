@@ -4,6 +4,11 @@ export function installAdNetworkStubs(previewFrame, onCtaClick) {
       const win = previewFrame.contentWindow;
       if (!win) return;
 
+      win.open = () => {
+        onCtaClick('Browser');
+        return null;
+      };
+
       win.mraid = win.mraid || {
         getState: () => 'default',
         addEventListener: (eventName, callback) => {
